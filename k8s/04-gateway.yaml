@@ -1,0 +1,37 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gateway
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: gateway
+  template:
+    metadata:
+      labels:
+        app: gateway
+    spec:
+      containers:
+      - name: gateway
+        image: gateway:latest
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 8000
+        envFrom:
+        - configMapRef:
+            name: app-config
+        # Override URLs if they differ from ConfigMap default, but standard K8s DNS should match
+        # config map sets RESUME_SERVICE_URL="resume-service:50052", which matches service name above.
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: gateway
+spec:
+  type: LoadBalancer # Or NodePort
+  ports:
+  - port: 8000
+    targetPort: 8000
+  selector:
+    app: gateway

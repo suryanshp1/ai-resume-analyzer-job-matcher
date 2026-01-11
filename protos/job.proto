@@ -1,0 +1,59 @@
+syntax = "proto3";
+
+package job;
+
+import "common.proto";
+
+service JobService {
+  rpc GetJobDetails (GetJobRequest) returns (GetJobResponse);
+  rpc SearchJobs (SearchJobsRequest) returns (SearchJobsResponse);
+  rpc IngestJob (IngestJobRequest) returns (IngestJobResponse);
+}
+
+message JobPosting {
+  string id = 1;
+  string title = 2;
+  string company = 3;
+  string location = 4;
+  string description = 5;
+  repeated common.Skill required_skills = 6;
+  repeated common.Skill nice_to_have_skills = 7;
+  string experience_level = 8;
+  string salary_range = 9;
+  string url = 10;
+  string posted_at = 11;
+}
+
+message GetJobRequest {
+  string job_id = 1;
+}
+
+message GetJobResponse {
+  common.Status status = 1;
+  JobPosting job = 2;
+}
+
+message SearchJobsRequest {
+  string query = 1;
+  string location = 2;
+  int32 limit = 3;
+  int32 offset = 4;
+}
+
+message SearchJobsResponse {
+  common.Status status = 1;
+  repeated JobPosting jobs = 2;
+  int32 total_count = 3;
+}
+
+message IngestJobRequest {
+  string url = 1;
+  string raw_html = 2; // Optional, if we want to pass raw content
+  string title = 3;
+  string description = 4;
+}
+
+message IngestJobResponse {
+  common.Status status = 1;
+  JobPosting job = 2;
+}

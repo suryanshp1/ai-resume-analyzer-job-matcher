@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package common;
+
+message Status {
+  bool success = 1;
+  string message = 2;
+  int32 code = 3;
+}
+
+message Skill {
+  string name = 1;
+  string level = 2; // e.g., Beginner, Intermediate, Expert
+  string category = 3;
+}
+
+message DateRange {
+  string start_date = 1; // ISO 8601
+  string end_date = 2;   // ISO 8601 or "Present"
+}

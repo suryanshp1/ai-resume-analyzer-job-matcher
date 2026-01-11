@@ -1,0 +1,4 @@
+grpcio==1.60.0
+grpcio-tools==1.60.0
+protobuf>=4.21.6,<5.0.0
+pymupdf==1.23.8

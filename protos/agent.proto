@@ -1,0 +1,37 @@
+syntax = "proto3";
+
+package agent;
+
+import "common.proto";
+import "resume.proto";
+import "job.proto";
+
+service AgentService {
+  // Triggers the full analysis workflow
+  rpc AnalyzeResume (AnalyzeResumeRequest) returns (AnalyzeResumeResponse);
+  
+  // Chat with the career advisor (optional/future)
+  rpc Chat (ChatRequest) returns (ChatResponse);
+}
+
+message AnalyzeResumeRequest {
+  string user_id = 1;
+  resume.ResumeProfile resume = 2; // Pass the structured resume or just ID
+  job.JobPosting target_job = 3;   // Optional specific job
+}
+
+message AnalyzeResumeResponse {
+  common.Status status = 1;
+  string analysis_summary = 2; // High level summary
+  repeated string advice = 3;
+  double match_confidence = 4;
+}
+
+message ChatRequest {
+  string message = 1;
+  string context_id = 2;
+}
+
+message ChatResponse {
+  string response = 1;
+}

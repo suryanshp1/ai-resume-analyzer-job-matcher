@@ -1,0 +1,161 @@
+# --- Resume Service ---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: resume-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: resume-service
+  template:
+    metadata:
+      labels:
+        app: resume-service
+    spec:
+      containers:
+      - name: resume-service
+        image: resume-service:latest # Build locally
+        imagePullPolicy: Never # Use local image
+        ports:
+        - containerPort: 50052
+        env:
+        - name: PORT
+          value: "50052"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: resume-service
+spec:
+  ports:
+  - port: 50052
+    targetPort: 50052
+  selector:
+    app: resume-service
+
+---
+# --- Agent Service ---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: agent-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: agent-service
+  template:
+    metadata:
+      labels:
+        app: agent-service
+    spec:
+      containers:
+      - name: agent-service
+        image: agent-service:latest
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 50053
+        env:
+        - name: PORT
+          value: "50053"
+        - name: OPENAI_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: app-secrets
+              key: OPENAI_API_KEY
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: agent-service
+spec:
+  ports:
+  - port: 50053
+    targetPort: 50053
+  selector:
+    app: agent-service
+
+---
+# --- Job Service ---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: job-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: job-service
+  template:
+    metadata:
+      labels:
+        app: job-service
+    spec:
+      containers:
+      - name: job-service
+        image: job-service:latest
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 50054
+        env:
+        - name: PORT
+          value: "50054"
+        - name: POSTGRES_URL
+          valueFrom:
+            configMapKeyRef:
+              name: app-config
+              key: POSTGRES_URL
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: job-service
+spec:
+  ports:
+  - port: 50054
+    targetPort: 50054
+  selector:
+    app: job-service
+
+---
+# --- Matching Service ---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: matching-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: matching-service
+  template:
+    metadata:
+      labels:
+        app: matching-service
+    spec:
+      containers:
+      - name: matching-service
+        image: matching-service:latest
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 50051
+        env:
+        - name: PORT
+          value: "50051"
+        - name: POSTGRES_URL
+          valueFrom:
+            configMapKeyRef:
+              name: app-config
+              key: POSTGRES_URL
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: matching-service
+spec:
+  ports:
+  - port: 50051
+    targetPort: 50051
+  selector:
+    app: matching-service

@@ -1,0 +1,54 @@
+# Git
+.git
+.gitignore
+.dockerignore
+
+# Docker
+docker-compose.yml
+docker-compose.override.yml
+k8s/
+
+# Python
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.Python
+env
+venv
+.venv
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Frontend
+frontend/node_modules
+frontend/dist
+frontend/build
+frontend/coverage
+frontend/.env
+frontend/.env.local
+
+# IDE
+.idea
+.vscode
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Documentation
+README.md
+task.md
+implementation_plan.md
+walkthrough.md
+production_roadmap.md
+docs/
+
+# Tests
+tests/
+.pytest_cache/
+.mypy_cache/
+htmlcov/
+.coverage

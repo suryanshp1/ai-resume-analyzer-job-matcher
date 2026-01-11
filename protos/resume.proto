@@ -1,0 +1,54 @@
+syntax = "proto3";
+
+package resume;
+
+import "common.proto";
+
+service ResumeService {
+  // Parse a resume file and return structured data
+  rpc ParseResume (ParseResumeRequest) returns (ParseResumeResponse);
+}
+
+message ParseResumeRequest {
+  bytes file_content = 1;
+  string filename = 2;
+  string content_type = 3; // e.g., application/pdf
+}
+
+message ResumeProfile {
+  string full_name = 1;
+  string email = 2;
+  string phone = 3;
+  repeated common.Skill skills = 4;
+  repeated Experience experience = 5;
+  repeated Education education = 6;
+  repeated Project projects = 7;
+  string summary = 8;
+}
+
+message Experience {
+  string title = 1;
+  string company = 2;
+  common.DateRange dates = 3;
+  string description = 4;
+  repeated string highlights = 5;
+}
+
+message Education {
+  string institution = 1;
+  string degree = 2;
+  common.DateRange dates = 3;
+  string field_of_study = 4;
+}
+
+message Project {
+  string name = 1;
+  string description = 2;
+  repeated string technologies = 3;
+  string url = 4;
+}
+
+message ParseResumeResponse {
+  common.Status status = 1;
+  ResumeProfile profile = 2;
+}

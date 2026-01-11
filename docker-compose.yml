@@ -1,0 +1,169 @@
+services:
+  # ---------------------------------------------------------------------------
+  # Database Services
+  # ---------------------------------------------------------------------------
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: resume_postgres
+    env_file:
+      - .env
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user -d resume_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:alpine
+    container_name: resume_redis
+    ports:
+      - "6379:6379"
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: resume_rabbitmq
+    env_file:
+      - .env
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
+  jaeger:
+    image: jaegertracing/all-in-one:1.53
+    container_name: resume_jaeger
+    env_file:
+      - .env
+    ports:
+      - "16686:16686" # UI
+      - "4317:4317"   # OTLP gRPC
+      - "4318:4318"   # OTLP HTTP
+
+  # ---------------------------------------------------------------------------
+  # Backend Microservices
+  # ---------------------------------------------------------------------------
+  
+  # API Gateway (FastAPI)
+  gateway:
+    build:
+      context: .
+      dockerfile: gateway/Dockerfile
+    container_name: resume_gateway
+    env_file:
+      - .env
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # Resume Service (Parsing)
+  resume_service:
+    build:
+      context: .
+      dockerfile: resume_service/Dockerfile
+    container_name: resume_service
+    env_file:
+      - .env
+    ports:
+      - "50052:50052"
+
+  # Job Service (Ingestion)
+  job_service:
+    build:
+      context: .
+      dockerfile: job_service/Dockerfile
+    container_name: job_service
+    env_file:
+      - .env
+    ports:
+      - "50054:50054"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # Matching Service (Vector Search)
+  matching_service:
+    build:
+      context: .
+      dockerfile: matching_service/Dockerfile
+    container_name: matching_service
+    env_file:
+      - .env
+    ports:
+      - "50051:50051"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # Agent Service (AutoGen Orchestrator)
+  agent_service:
+    build:
+      context: .
+      dockerfile: agent_service/Dockerfile
+    container_name: agent_service
+    env_file:
+      - .env
+    ports:
+      - "50053:50053"
+    volumes:
+      - ./agent_service:/app/agent_service
+    depends_on:
+      - rabbitmq
+      - redis
+
+  # Agent Worker (Async Consumer)
+  agent_worker:
+    build:
+      context: .
+      dockerfile: agent_service/Dockerfile
+    container_name: agent_worker
+    command: ["python", "agent_service/worker.py"]
+    env_file:
+      - .env
+    volumes:
+      - ./agent_service:/app/agent_service
+    depends_on:
+      - rabbitmq
+      - redis
+
+  # ---------------------------------------------------------------------------
+  # Observability
+  # ---------------------------------------------------------------------------
+  prometheus:
+    image: prom/prometheus
+    container_name: resume_prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./observability/prometheus.yml:/etc/prometheus/prometheus.yml
+
+  grafana:
+    image: grafana/grafana
+    container_name: resume_grafana
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+
+  # Frontend
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    container_name: resume_frontend
+    env_file:
+      - .env
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    depends_on:
+      - gateway
+
+volumes:
+  postgres_data:
